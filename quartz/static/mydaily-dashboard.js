@@ -262,9 +262,18 @@ async function loadDashboard(root) {
         projectGrid.querySelectorAll("[data-project-filter]").forEach(button => {
           const pid = button.dataset.projectFilter;
           const n = remaining.filter(item => taskProjectIds(item).includes(pid)).length;
-          const small = button.querySelector("small");
-          if (small) small.textContent = n + " open " + (n === 1 ? "task" : "tasks");
+          if (n === 0) {
+            if (selectedProjectId === pid) selectedProjectId = null;
+            button.remove();
+          } else {
+            const small = button.querySelector("small");
+            if (small) small.textContent = n + " open " + (n === 1 ? "task" : "tasks");
+          }
         });
+        if (!projectGrid.querySelector("[data-project-filter]")) {
+          projectGrid.innerHTML = '<p class="md-empty">No active projects with open tasks.</p>';
+        }
+        renderTasks();
         if (!taskList.querySelector(".md-task-row")) taskList.innerHTML = '<p class="md-empty">No pending tasks match this project.</p>';
         setMessage(root, "Task marked " + (completed ? "complete" : "incomplete") + " and saved to Appwrite.", "success");
       } catch (error) {
@@ -283,14 +292,17 @@ async function loadDashboard(root) {
         loadDashboard(root);
       });
     });
-    projectGrid.innerHTML = projects.length ? projects.map((row) => {
+    const projectsWithOpenTasks = projects.map(row => ({
+      row,
+      count: tasks.filter(task => taskProjectIds(task).includes(row.id)).length,
+    })).filter(item => item.count > 0);
+    projectGrid.innerHTML = projectsWithOpenTasks.length ? projectsWithOpenTasks.map(({row, count}) => {
       const d = row.fields;
-      const count = tasks.filter(task => taskProjectIds(task).includes(row.id)).length;
       return `<button type="button" class="md-project-card" data-project-filter="${escapeHtml(row.id)}" aria-pressed="false">
         <span class="md-project-icon">${escapeHtml(d.icon || "◈")}</span>
         <span class="md-project-card-copy"><strong>${escapeHtml(d.name || "Untitled project")}</strong><small>${count} open ${count === 1 ? "task" : "tasks"}</small></span>
       </button>`;
-    }).join("") : '<p class="md-empty">No active projects found.</p>';
+    }).join("") : '<p class="md-empty">No active projects with open tasks.</p>';
     projectGrid.addEventListener("click", (event) => {
       const button = event.target.closest("[data-project-filter]");
       if (!button) return;
