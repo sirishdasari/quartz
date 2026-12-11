@@ -1,3 +1,51 @@
 @use "./variables.scss" as *;
-
-// put your custom CSS here!
+#mydaily-live-dashboard{margin:2rem 0 3rem;color:var(--dark)}
+#mydaily-live-dashboard *{box-sizing:border-box}
+#mydaily-live-dashboard .md-eyebrow{color:var(--secondary);font-size:.72rem;font-weight:750;letter-spacing:.12em}
+#mydaily-live-dashboard h2{margin:.35rem 0;font-size:clamp(1.6rem,4vw,2.35rem)}
+#mydaily-live-dashboard h3{margin:.25rem 0 0;font-size:1.25rem}
+#mydaily-live-dashboard .md-muted,#mydaily-live-dashboard small{color:var(--gray)}
+#mydaily-live-dashboard .md-auth-layout{display:grid;grid-template-columns:1.1fr minmax(260px,.9fr);gap:2rem;align-items:center;padding:clamp(1.2rem,4vw,2.5rem);border:1px solid var(--lightgray);border-radius:18px;background:linear-gradient(135deg,var(--highlight),transparent)}
+#mydaily-live-dashboard .md-auth-copy p{max-width:28rem;color:var(--gray)}
+#mydaily-live-dashboard .md-auth-card{display:grid;gap:.85rem;padding:1.4rem;border:1px solid var(--lightgray);border-radius:14px;background:var(--light)}
+#mydaily-live-dashboard .md-auth-card label{display:grid;gap:.35rem;font-size:.85rem;font-weight:650}
+#mydaily-live-dashboard input{width:100%;padding:.75rem .85rem;border:1px solid var(--lightgray);border-radius:8px;background:var(--light);color:var(--dark);font:inherit}
+#mydaily-live-dashboard button{border:1px solid var(--lightgray);border-radius:8px;padding:.7rem 1rem;background:var(--light);color:var(--dark);cursor:pointer;font:inherit;font-weight:650}
+#mydaily-live-dashboard button:disabled{opacity:.6;cursor:wait}
+#mydaily-live-dashboard .md-primary{border-color:var(--secondary);background:var(--secondary);color:white}
+#mydaily-live-dashboard .md-google{display:flex;justify-content:center}
+#mydaily-live-dashboard .md-auth-divider{display:flex;align-items:center;gap:.75rem;color:var(--gray);font-size:.8rem}
+#mydaily-live-dashboard .md-auth-divider:before,#mydaily-live-dashboard .md-auth-divider:after{content:"";height:1px;flex:1;background:var(--lightgray)}
+#mydaily-live-dashboard .md-auth-error{color:#c33;font-size:.85rem}
+#mydaily-live-dashboard .md-dashboard-head,#mydaily-live-dashboard .md-section-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+#mydaily-live-dashboard .md-account{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;font-size:.82rem;color:var(--gray)}
+#mydaily-live-dashboard .md-session-dot{width:8px;height:8px;border-radius:50%;background:#16a36a}
+#mydaily-live-dashboard .md-account button{padding:.4rem .7rem;font-size:.78rem}
+#mydaily-live-dashboard .md-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1.5rem 0 2rem}
+#mydaily-live-dashboard .md-stat{display:grid;gap:.25rem;padding:1rem;border:1px solid var(--lightgray);border-radius:12px;background:var(--highlight)}
+#mydaily-live-dashboard .md-stat span{color:var(--gray);font-size:.82rem}
+#mydaily-live-dashboard .md-stat strong{font-size:1.8rem;line-height:1.2}
+#mydaily-live-dashboard .md-stat small{font-size:.75rem}
+#mydaily-live-dashboard .md-task-section,#mydaily-live-dashboard .md-project-section{margin:2rem 0}
+#mydaily-live-dashboard .md-updated{color:var(--gray);font-size:.75rem}
+#mydaily-live-dashboard .md-task-list{margin-top:.9rem;border:1px solid var(--lightgray);border-radius:12px;overflow:hidden}
+#mydaily-live-dashboard .md-task-row{display:flex;gap:.85rem;padding:.95rem 1rem;border-bottom:1px solid var(--lightgray)}
+#mydaily-live-dashboard .md-task-row:last-child{border-bottom:0}
+#mydaily-live-dashboard .md-priority-dot{width:9px;height:9px;flex:0 0 9px;margin-top:.4rem;border-radius:50%;background:var(--gray)}
+#mydaily-live-dashboard .md-priority-dot.p1{background:#dc5656}
+#mydaily-live-dashboard .md-priority-dot.p2{background:#e59b35}
+#mydaily-live-dashboard .md-priority-dot.p3{background:#438cc7}
+#mydaily-live-dashboard .md-priority-dot.p4{background:#87919b}
+#mydaily-live-dashboard .md-task-main{min-width:0}
+#mydaily-live-dashboard .md-task-main strong{display:block}
+#mydaily-live-dashboard .md-task-meta{display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin-top:.3rem;color:var(--gray);font-size:.76rem}
+#mydaily-live-dashboard .md-overdue{color:#d34c4c;font-weight:700}
+#mydaily-live-dashboard .md-project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.7rem;margin-top:.9rem}
+#mydaily-live-dashboard .md-project-card{display:flex;align-items:center;gap:.7rem;padding:.85rem;border:1px solid var(--lightgray);border-radius:10px}
+#mydaily-live-dashboard .md-project-icon{font-size:1.3rem}
+#mydaily-live-dashboard .md-project-card strong,#mydaily-live-dashboard .md-project-card small{display:block}
+#mydaily-live-dashboard .md-project-card small{margin-top:.15rem;font-size:.75rem}
+#mydaily-live-dashboard .md-empty{padding:1rem;color:var(--gray)}
+#mydaily-live-dashboard .md-status{padding:.7rem .9rem;border-radius:8px;background:var(--highlight);font-size:.85rem}
+#mydaily-live-dashboard .md-status[data-kind="error"]{color:#c33}
+@media(max-width:650px){#mydaily-live-dashboard .md-auth-layout{grid-template-columns:1fr}#mydaily-live-dashboard .md-dashboard-head{align-items:flex-start;flex-direction:column}#mydaily-live-dashboard .md-stat-grid{gap:.5rem}#mydaily-live-dashboard .md-stat{padding:.75rem}#mydaily-live-dashboard .md-stat strong{font-size:1.45rem}#mydaily-live-dashboard .md-stat small{font-size:.68rem}}
