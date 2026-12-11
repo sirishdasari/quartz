@@ -343,7 +343,8 @@ function toLocalDateTime(value) {
   const offset = date.getTimezoneOffset() * 60000;
   return new Date(date.getTime() - offset).toISOString().slice(0,16);
 }
-\nfunction init() {
+
+function init() {
   const root = document.querySelector("#mydaily-live-dashboard");
   if (!root || root === activeRoot) return;
   activeRoot = root;
