@@ -95,6 +95,29 @@ function renderSignedOut(root, message = "") {
   });
 }
 
+async function loadStandup(root) {
+  const section = root.querySelector("[data-standup]");
+  if (!section) return;
+  try {
+    const result = await tables.listRows({
+      databaseId: DATABASE_ID,
+      tableId: "dailystandup",
+      queries: [Query.orderDesc("standupDate"), Query.limit(1)],
+    });
+    const row = result.rows?.[0];
+    const fields = row?.data && typeof row.data === "object" ? row.data : row;
+    if (!row || !fields?.summary) {
+      section.innerHTML = '<p class="md-empty">No daily standup has been published yet.</p>';
+      return;
+    }
+    const date = fields.standupDate ? formatDate(fields.standupDate, false) : "Latest update";
+    section.innerHTML = `<div class="md-standup-date">${escapeHtml(date)}</div><div class="md-standup-summary">${escapeHtml(fields.summary).replace(/\n/g,"<br>")}</div>`;
+  } catch (error) {
+    section.innerHTML = '<p class="md-empty">Daily standup is not available right now.</p>';
+    console.warn("[MyDaily] Standup fetch failed:", error);
+  }
+}
+
 function renderDashboardShell(root, user) {
   root.innerHTML = `
     <div class="md-dashboard-head">
@@ -103,6 +126,10 @@ function renderDashboardShell(root, user) {
       <div class="md-account"><span class="md-session-dot"></span><span>${escapeHtml(user.email)}</span><button data-logout>Sign out</button></div>
     </div>
     <p class="md-status" data-status hidden></p>
+    <section class="md-standup-section" aria-live="polite">
+      <div class="md-section-heading"><div><span class="md-eyebrow">DAILY BRIEF</span><h3>Daily Standup</h3></div><span class="md-updated">Latest summary</span></div>
+      <div class="md-standup-card" data-standup><p class="md-muted">Loading daily standup…</p></div>
+    </section>
     <div class="md-stat-grid">
       <article class="md-stat"><span>Open tasks</span><strong data-open-count>—</strong><small>Across your workspace</small></article>
       <article class="md-stat"><span>Overdue</span><strong data-overdue-count>—</strong><small>Still marked incomplete</small></article>
@@ -127,6 +154,7 @@ async function loadDashboard(root) {
   try {
     const user = await account.get();
     renderDashboardShell(root, user);
+    void loadStandup(root);
     const [taskResult, projectResult] = await Promise.all([
       tables.listRows({
         databaseId: DATABASE_ID,
