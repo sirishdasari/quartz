@@ -58,3 +58,31 @@
 #mydaily-live-dashboard .md-status[data-kind="error"]{color:#c33}
 @media(max-width:850px){#mydaily-live-dashboard .md-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#mydaily-live-dashboard .md-auth-layout{grid-template-columns:1fr}#mydaily-live-dashboard .md-dashboard-head{align-items:flex-start;flex-direction:column}#mydaily-live-dashboard .md-stat-grid{gap:.5rem}#mydaily-live-dashboard .md-stat{padding:.75rem}#mydaily-live-dashboard .md-stat strong{font-size:1.45rem}#mydaily-live-dashboard .md-stat small{font-size:.68rem}}
+
+/* MyDaily task completion and edit controls */
+#mydaily-live-dashboard .md-task-row{align-items:flex-start}
+#mydaily-live-dashboard .md-task-complete{position:relative;display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;margin-top:.1rem;cursor:pointer}
+#mydaily-live-dashboard .md-task-complete input{position:absolute;width:1px;height:1px;opacity:0}
+#mydaily-live-dashboard .md-task-complete span{display:block;width:18px;height:18px;border:1.5px solid var(--gray);border-radius:5px;background:var(--light)}
+#mydaily-live-dashboard .md-task-complete input:checked+span{border-color:var(--secondary);background:var(--secondary)}
+#mydaily-live-dashboard .md-task-complete input:checked+span:after{content:"✓";display:block;color:white;text-align:center;font-size:13px;line-height:16px}
+#mydaily-live-dashboard .md-task-complete input:focus-visible+span{outline:2px solid var(--secondary);outline-offset:2px}
+#mydaily-live-dashboard .md-task-main{flex:1}
+#mydaily-live-dashboard .md-task-title{padding:0;border:0;background:transparent;color:var(--dark);text-align:left;font-weight:700}
+#mydaily-live-dashboard .md-task-title:hover{text-decoration:underline}
+#mydaily-live-dashboard .md-task-edit{flex:0 0 auto;padding:.25rem .45rem!important;border:0!important;background:transparent!important;color:var(--gray)!important}
+#mydaily-live-dashboard .md-task-row.is-saving{opacity:.65}
+#mydaily-live-dashboard .md-task-save-state{font-size:.7rem;color:var(--gray)}
+#mydaily-live-dashboard .md-editor-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:1rem;background:rgba(0,0,0,.58)}
+#mydaily-live-dashboard .md-editor{width:min(100%,560px);max-height:min(90vh,820px);overflow:auto;display:grid;gap:1rem;padding:1.25rem;border:1px solid var(--lightgray);border-radius:16px;background:var(--light);color:var(--dark);box-shadow:0 20px 70px rgba(0,0,0,.3)}
+#mydaily-live-dashboard .md-editor-head{display:flex;justify-content:space-between;align-items:center}
+#mydaily-live-dashboard .md-editor-head h3{margin:.25rem 0}
+#mydaily-live-dashboard .md-editor label{display:grid;gap:.35rem;font-size:.85rem;font-weight:650}
+#mydaily-live-dashboard .md-editor textarea,#mydaily-live-dashboard .md-editor select{width:100%;padding:.7rem .8rem;border:1px solid var(--lightgray);border-radius:8px;background:var(--light);color:var(--dark);font:inherit}
+#mydaily-live-dashboard .md-editor fieldset{border:1px solid var(--lightgray);border-radius:9px;padding:.8rem}
+#mydaily-live-dashboard .md-editor-projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;max-height:180px;overflow:auto}
+#mydaily-live-dashboard .md-editor-projects label{display:flex;align-items:center;gap:.5rem;font-weight:500}
+#mydaily-live-dashboard .md-editor-projects input{width:auto}
+#mydaily-live-dashboard .md-editor-actions{display:flex;justify-content:flex-end;gap:.6rem}
+#mydaily-live-dashboard .md-editor-error{color:#c33;font-size:.85rem}
+@media(max-width:500px){#mydaily-live-dashboard .md-editor-projects{grid-template-columns:1fr}#mydaily-live-dashboard .md-task-save-state{display:none}}
