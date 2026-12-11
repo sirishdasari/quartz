@@ -181,12 +181,20 @@ async function loadDashboard(root) {
         const isOverdue = d.dueDate && new Date(d.dueDate).getTime() < now;
         const names = taskProjectIds(row).map(id => projectMap.get(id)).filter(Boolean);
         const projectName = names.length ? names.join(", ") : "Unassigned";
-        return `<article class="md-task-row">
+        return `<article class="md-task-row" data-task-id="${escapeHtml(row.id)}">
+          <label class="md-task-complete" title="Mark task complete">
+            <input type="checkbox" data-task-complete ${d.isCompleted ? "checked" : ""} aria-label="Mark ${escapeHtml(d.content || "task")} complete" />
+            <span></span>
+          </label>
           <span class="md-priority-dot p${Number(d.priority) || 1}"></span>
-          <div class="md-task-main"><strong>${escapeHtml(d.content || "Untitled task")}</strong>
-          <div class="md-task-meta"><span>${escapeHtml(projectName)}</span><span>${escapeHtml(priorityLabel(d.priority))}</span>
-          <span class="${isOverdue ? "md-overdue" : ""}">${isOverdue ? "Overdue · " : ""}${escapeHtml(formatDate(d.dueDate))}</span>
-          ${d.duration ? `<span>${escapeHtml(d.duration)} ${escapeHtml(d.durationUnit || "min")}</span>` : ""}</div></div>
+          <div class="md-task-main">
+            <button type="button" class="md-task-title" data-edit-task>${escapeHtml(d.content || "Untitled task")}</button>
+            <div class="md-task-meta"><span>${escapeHtml(projectName)}</span><span>${escapeHtml(priorityLabel(d.priority))}</span>
+            <span class="${isOverdue ? "md-overdue" : ""}">${isOverdue ? "Overdue · " : ""}${escapeHtml(formatDate(d.dueDate))}</span>
+            ${d.duration ? `<span>${escapeHtml(d.duration)} ${escapeHtml(d.durationUnit || "min")}</span>` : ""}</div>
+          </div>
+          <button type="button" class="md-task-edit" data-edit-task aria-label="Edit task" title="Edit task">✎</button>
+          <span class="md-task-save-state" aria-live="polite"></span>
         </article>`;
       }).join("") : '<p class="md-empty">No pending tasks match this project.</p>';
       root.querySelectorAll("[data-project-filter]").forEach(button => {
@@ -195,6 +203,58 @@ async function loadDashboard(root) {
         button.setAttribute("aria-pressed", String(active));
       });
     };
+    taskList.addEventListener("change", async (event) => {
+      const checkbox = event.target.closest("[data-task-complete]");
+      if (!checkbox) return;
+      const article = checkbox.closest("[data-task-id]");
+      const task = tasks.find(item => item.id === article?.dataset.taskId);
+      if (!task) return;
+      const previous = !checkbox.checked;
+      checkbox.disabled = true;
+      article.classList.add("is-saving");
+      const state = article.querySelector(".md-task-save-state");
+      if (state) state.textContent = "Saving…";
+      try {
+        const completed = checkbox.checked;
+        const completedAt = completed ? new Date().toISOString() : null;
+        await tables.updateRow({
+          databaseId: DATABASE_ID, tableId: TASKS_TABLE, rowId: task.id,
+          data: { isCompleted: completed, completedAt },
+        });
+        task.fields.isCompleted = completed;
+        task.fields.completedAt = completedAt;
+        article.remove();
+        const remaining = tasks.filter(item => !item.fields.isCompleted);
+        root.querySelector("[data-open-count]").textContent = String(remaining.length);
+        const dueOverdue = remaining.filter(item => item.fields.dueDate && new Date(item.fields.dueDate).getTime() < Date.now()).length;
+        root.querySelector("[data-overdue-count]").textContent = String(dueOverdue);
+        const assigned = new Set(remaining.flatMap(taskProjectIds).filter(id => projectMap.has(id)));
+        root.querySelector("[data-project-count]").textContent = String(assigned.size);
+        root.querySelector("[data-unassigned-count]").textContent = String(remaining.filter(item => taskProjectIds(item).length === 0).length);
+        projectGrid.querySelectorAll("[data-project-filter]").forEach(button => {
+          const pid = button.dataset.projectFilter;
+          const n = remaining.filter(item => taskProjectIds(item).includes(pid)).length;
+          const small = button.querySelector("small");
+          if (small) small.textContent = n + " open " + (n === 1 ? "task" : "tasks");
+        });
+        if (!taskList.querySelector(".md-task-row")) taskList.innerHTML = '<p class="md-empty">No pending tasks match this project.</p>';
+        setMessage(root, "Task marked " + (completed ? "complete" : "incomplete") + " and saved to Appwrite.", "success");
+      } catch (error) {
+        checkbox.checked = previous;
+        checkbox.disabled = false;
+        if (state) state.textContent = "Save failed";
+        setMessage(root, "Could not update task: " + (error?.message || "Unknown error"), "error");
+      }
+    });
+    taskList.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-edit-task]")) return;
+      const article = event.target.closest("[data-task-id]");
+      const task = tasks.find(item => item.id === article?.dataset.taskId);
+      if (task) openTaskEditor(root, task, projects, tables, () => {
+        setMessage(root, "Task changes saved to Appwrite.", "success");
+        loadDashboard(root);
+      });
+    });
     projectGrid.innerHTML = projects.length ? projects.map((row) => {
       const d = row.fields;
       const count = tasks.filter(task => taskProjectIds(task).includes(row.id)).length;
@@ -225,7 +285,65 @@ async function loadDashboard(root) {
   }
 }
 
-function init() {
+
+function openTaskEditor(root, task, projects, tables, onSaved) {
+  const d = task.fields;
+  const selected = new Set(Array.isArray(d.projectIds) && d.projectIds.length ? d.projectIds : d.projectId ? [d.projectId] : []);
+  const overlay = document.createElement("div");
+  overlay.className = "md-editor-overlay";
+  overlay.innerHTML = `
+    <form class="md-editor" data-task-editor>
+      <div class="md-editor-head"><div><span class="md-eyebrow">MYDAILY · TASK DETAILS</span><h3>Edit task</h3></div><button type="button" data-editor-close aria-label="Close">×</button></div>
+      <label>Task title<input name="content" maxlength="500" required value="${escapeHtml(d.content || "")}"></label>
+      <label>Description<textarea name="description" rows="4">${escapeHtml(d.description || "")}</textarea></label>
+      <label>Due date and time<input name="dueDate" type="datetime-local" value="${d.dueDate ? escapeHtml(toLocalDateTime(d.dueDate)) : ""}"></label>
+      <label>Priority<select name="priority">
+        <option value="1" ${Number(d.priority)===1?"selected":""}>P1 · High</option>
+        <option value="2" ${Number(d.priority)===2?"selected":""}>P2 · Medium</option>
+        <option value="3" ${Number(d.priority)===3?"selected":""}>P3 · Normal</option>
+        <option value="4" ${Number(d.priority)===4?"selected":""}>P4 · Low</option>
+      </select></label>
+      <fieldset><legend>Projects</legend><div class="md-editor-projects">${projects.map(p => `<label><input type="checkbox" name="projectIds" value="${escapeHtml(p.id)}" ${selected.has(p.id)?"checked":""}><span>${escapeHtml(p.fields.icon || "◈")} ${escapeHtml(p.fields.name || "Project")}</span></label>`).join("")}</div><small>Leave all unchecked for Inbox / Unassigned.</small></fieldset>
+      <p class="md-editor-error" data-editor-error hidden></p>
+      <div class="md-editor-actions"><button type="button" data-editor-cancel>Cancel</button><button type="submit" class="md-primary">Save changes</button></div>
+    </form>`;
+  const close = () => overlay.remove();
+  overlay.addEventListener("click", e => { if (e.target === overlay || e.target.closest("[data-editor-close],[data-editor-cancel]")) close(); });
+  const form = overlay.querySelector("[data-task-editor]");
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const submit = form.querySelector('[type="submit"]');
+    const error = form.querySelector("[data-editor-error]");
+    submit.disabled = true; error.hidden = true; submit.textContent = "Saving…";
+    const data = new FormData(form);
+    const projectIds = data.getAll("projectIds").map(String);
+    const due = String(data.get("dueDate") || "");
+    const payload = {
+      content: String(data.get("content") || "").trim(),
+      description: String(data.get("description") || "").trim() || null,
+      dueDate: due ? new Date(due).toISOString() : null,
+      priority: Number(data.get("priority")),
+      projectIds,
+      projectId: projectIds[0] || null,
+    };
+    try {
+      await tables.updateRow({databaseId:DATABASE_ID,tableId:TASKS_TABLE,rowId:task.id,data:payload});
+      Object.assign(d, payload);
+      close(); onSaved?.();
+    } catch (err) {
+      error.textContent = err?.message || "Could not save task.";
+      error.hidden = false; submit.disabled = false; submit.textContent = "Save changes";
+    }
+  });
+  document.body.appendChild(overlay);
+}
+function toLocalDateTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0,16);
+}
+\nfunction init() {
   const root = document.querySelector("#mydaily-live-dashboard");
   if (!root || root === activeRoot) return;
   activeRoot = root;
