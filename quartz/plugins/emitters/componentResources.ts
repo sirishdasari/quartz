@@ -280,6 +280,35 @@ function addGlobalPageResources(ctx: BuildCtx, componentResources: ComponentReso
     `)
   }
 
+  // Visitor-local time beside the reading-time metadata on every content page.
+  // Re-run after Quartz SPA navigation so the timestamp reflects when each page is opened.
+  componentResources.afterDOMLoaded.push(`
+    const updateVisitorLocalTime = () => {
+      document.querySelectorAll(".content-meta").forEach((meta) => {
+        let time = meta.querySelector(".visitor-local-time");
+        if (!time) {
+          time = document.createElement("span");
+          time.className = "visitor-local-time";
+          meta.appendChild(time);
+        }
+
+        const parts = new Intl.DateTimeFormat(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).formatToParts(new Date());
+        const part = (type) => parts.find((item) => item.type === type)?.value ?? "";
+        const hour = part("hour");
+        const minute = part("minute");
+        const period = part("dayPeriod").replace(/\\./g, "").toLowerCase();
+        time.textContent = hour + ":" + minute + " " + period;
+        time.setAttribute("aria-label", "Opened at " + hour + ":" + minute + " " + period + " local time");
+      });
+    };
+
+    updateVisitorLocalTime();
+    document.addEventListener("nav", () => requestAnimationFrame(updateVisitorLocalTime));
+  `);
   // Prefetching (before the router or the no-SPA shim: both dispatch the first `nav`). Its
   // settings lead the same script, since the other scripts load in parallel.
   // (`prefetch: false` in YAML means off as well)
