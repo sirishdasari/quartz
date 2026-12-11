@@ -375,7 +375,8 @@ function openTaskEditor(root, task, projects, tables, onSaved) {
       error.hidden = false; submit.disabled = false; submit.textContent = "Save changes";
     }
   });
-  document.body.appendChild(overlay);
+  // Keep the modal inside the styled dashboard scope so its responsive form rules apply.
+  root.appendChild(overlay);
 }
 function toLocalDateTime(value) {
   const date = new Date(value);
