@@ -138,15 +138,22 @@ async function loadDashboard(root) {
         queries: [Query.equal("userId", user.$id), Query.equal("isArchived", false), Query.limit(100)],
       }),
     ]);
-    const tasks = taskResult.rows.map((row) => ({ id: row.$id, ...row }));
-    const projects = projectResult.rows.map((row) => ({ id: row.$id, ...row }));
-    const projectMap = new Map(projects.map((row) => [row.id, row.data?.name || "Project"]));
+    // Appwrite SDK versions/response adapters may expose table columns either
+    // under row.data or directly on the row. Normalize once before rendering.
+    const normalizeRow = (row) => ({
+      ...row,
+      id: row.$id || row.id,
+      fields: row.data && typeof row.data === "object" ? row.data : row,
+    });
+    const tasks = taskResult.rows.map(normalizeRow);
+    const projects = projectResult.rows.map(normalizeRow);
+    const projectMap = new Map(projects.map((row) => [row.id, row.fields.name || "Project"]));
     const now = Date.now();
-    const overdue = tasks.filter((row) => row.data?.dueDate && new Date(row.data.dueDate).getTime() < now);
+    const overdue = tasks.filter((row) => row.fields.dueDate && new Date(row.fields.dueDate).getTime() < now);
     tasks.sort((a, b) => {
-      const ad = a.data?.dueDate ? new Date(a.data.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
-      const bd = b.data?.dueDate ? new Date(b.data.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
-      return ad - bd || (a.data?.priority ?? 1) - (b.data?.priority ?? 1);
+      const ad = a.fields.dueDate ? new Date(a.fields.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+      const bd = b.fields.dueDate ? new Date(b.fields.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+      return ad - bd || (a.fields.priority ?? 1) - (b.fields.priority ?? 1);
     });
     root.querySelector("[data-open-count]").textContent = String(tasks.length);
     root.querySelector("[data-overdue-count]").textContent = String(overdue.length);
@@ -156,7 +163,7 @@ async function loadDashboard(root) {
     }).format(new Date());
     const taskList = root.querySelector("[data-tasks]");
     taskList.innerHTML = tasks.length ? tasks.map((row) => {
-      const d = row.data || {};
+      const d = row.fields;
       const isOverdue = d.dueDate && new Date(d.dueDate).getTime() < now;
       const projectName = d.projectId ? projectMap.get(d.projectId) || "Project" : "Unassigned";
       return `<article class="md-task-row">
@@ -169,8 +176,8 @@ async function loadDashboard(root) {
     }).join("") : '<p class="md-empty">You have no pending tasks. Enjoy the clear space.</p>';
     const projectGrid = root.querySelector("[data-projects]");
     projectGrid.innerHTML = projects.length ? projects.map((row) => {
-      const d = row.data || {};
-      const count = tasks.filter((task) => task.data?.projectId === row.id || (task.data?.projectIds || []).includes(row.id)).length;
+      const d = row.fields;
+      const count = tasks.filter((task) => task.fields.projectId === row.id || (task.fields.projectIds || []).includes(row.id)).length;
       return `<article class="md-project-card"><span class="md-project-icon">${escapeHtml(d.icon || "◈")}</span>
         <div><strong>${escapeHtml(d.name || "Untitled project")}</strong><small>${count} open ${count === 1 ? "task" : "tasks"}</small></div></article>`;
     }).join("") : '<p class="md-empty">No active projects found.</p>';
