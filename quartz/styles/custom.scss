@@ -21,12 +21,21 @@
 #mydaily-live-dashboard .md-account{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;font-size:.82rem;color:var(--gray)}
 #mydaily-live-dashboard .md-session-dot{width:8px;height:8px;border-radius:50%;background:#16a36a}
 #mydaily-live-dashboard .md-account button{padding:.4rem .7rem;font-size:.78rem}
-#mydaily-live-dashboard .md-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1.5rem 0 2rem}
+#mydaily-live-dashboard .md-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:1.5rem 0 2rem}
 #mydaily-live-dashboard .md-stat{display:grid;gap:.25rem;padding:1rem;border:1px solid var(--lightgray);border-radius:12px;background:var(--highlight)}
 #mydaily-live-dashboard .md-stat span{color:var(--gray);font-size:.82rem}
 #mydaily-live-dashboard .md-stat strong{font-size:1.8rem;line-height:1.2}
 #mydaily-live-dashboard .md-stat small{font-size:.75rem}
-#mydaily-live-dashboard .md-task-section,#mydaily-live-dashboard .md-project-section{margin:2rem 0}
+#mydaily-live-dashboard .md-task-section{margin:2rem 0}
+#mydaily-live-dashboard .md-project-filter{margin:1rem 0 .85rem}
+#mydaily-live-dashboard .md-project-filter-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem}
+#mydaily-live-dashboard .md-clear-filter{width:30px;height:30px;display:grid;place-items:center;padding:0;border-radius:50%;font-size:1.25rem;line-height:1;color:var(--gray)}
+#mydaily-live-dashboard .md-project-grid{display:flex;flex-wrap:nowrap;gap:.65rem;overflow-x:auto;overflow-y:hidden;padding:.15rem .1rem .65rem;scrollbar-width:thin;scroll-snap-type:x proximity}
+#mydaily-live-dashboard .md-project-card{flex:0 0 190px;min-width:0;display:flex;align-items:center;gap:.7rem;padding:.8rem;text-align:left;background:var(--light);scroll-snap-align:start;transition:border-color .15s,background .15s}
+#mydaily-live-dashboard .md-project-card:hover,#mydaily-live-dashboard .md-project-card.is-selected{border-color:var(--secondary);background:var(--highlight)}
+#mydaily-live-dashboard .md-project-card-copy{min-width:0}
+#mydaily-live-dashboard .md-project-card strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mydaily-live-dashboard .md-project-card small{white-space:nowrap}
 #mydaily-live-dashboard .md-updated{color:var(--gray);font-size:.75rem}
 #mydaily-live-dashboard .md-task-list{margin-top:.9rem;border:1px solid var(--lightgray);border-radius:12px;overflow:hidden}
 #mydaily-live-dashboard .md-task-row{display:flex;gap:.85rem;padding:.95rem 1rem;border-bottom:1px solid var(--lightgray)}
@@ -40,12 +49,12 @@
 #mydaily-live-dashboard .md-task-main strong{display:block}
 #mydaily-live-dashboard .md-task-meta{display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin-top:.3rem;color:var(--gray);font-size:.76rem}
 #mydaily-live-dashboard .md-overdue{color:#d34c4c;font-weight:700}
-#mydaily-live-dashboard .md-project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.7rem;margin-top:.9rem}
-#mydaily-live-dashboard .md-project-card{display:flex;align-items:center;gap:.7rem;padding:.85rem;border:1px solid var(--lightgray);border-radius:10px}
-#mydaily-live-dashboard .md-project-icon{font-size:1.3rem}
+#mydaily-live-dashboard .md-project-card{border:1px solid var(--lightgray);border-radius:10px;cursor:pointer}
+#mydaily-live-dashboard .md-project-icon{flex:0 0 auto;font-size:1.3rem}
 #mydaily-live-dashboard .md-project-card strong,#mydaily-live-dashboard .md-project-card small{display:block}
 #mydaily-live-dashboard .md-project-card small{margin-top:.15rem;font-size:.75rem}
 #mydaily-live-dashboard .md-empty{padding:1rem;color:var(--gray)}
 #mydaily-live-dashboard .md-status{padding:.7rem .9rem;border-radius:8px;background:var(--highlight);font-size:.85rem}
 #mydaily-live-dashboard .md-status[data-kind="error"]{color:#c33}
+@media(max-width:850px){#mydaily-live-dashboard .md-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#mydaily-live-dashboard .md-auth-layout{grid-template-columns:1fr}#mydaily-live-dashboard .md-dashboard-head{align-items:flex-start;flex-direction:column}#mydaily-live-dashboard .md-stat-grid{gap:.5rem}#mydaily-live-dashboard .md-stat{padding:.75rem}#mydaily-live-dashboard .md-stat strong{font-size:1.45rem}#mydaily-live-dashboard .md-stat small{font-size:.68rem}}
