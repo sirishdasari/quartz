@@ -86,3 +86,9 @@
 #mydaily-live-dashboard .md-editor-actions{display:flex;justify-content:flex-end;gap:.6rem}
 #mydaily-live-dashboard .md-editor-error{color:#c33;font-size:.85rem}
 @media(max-width:500px){#mydaily-live-dashboard .md-editor-projects{grid-template-columns:1fr}#mydaily-live-dashboard .md-task-save-state{display:none}}
+
+/* Daily standup summary */
+#mydaily-live-dashboard .md-standup-section{margin:1.5rem 0 2rem}
+#mydaily-live-dashboard .md-standup-card{margin-top:.8rem;padding:1rem 1.15rem;border:1px solid var(--lightgray);border-radius:12px;background:var(--highlight)}
+#mydaily-live-dashboard .md-standup-date{margin-bottom:.55rem;color:var(--gray);font-size:.76rem;font-weight:650}
+#mydaily-live-dashboard .md-standup-summary{line-height:1.7;overflow-wrap:anywhere}
